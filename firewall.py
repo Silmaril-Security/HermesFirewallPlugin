@@ -17,6 +17,7 @@ import importlib
 import inspect
 import json
 import logging
+import math
 import os
 import re
 import subprocess
@@ -90,10 +91,13 @@ def _float_env(name: str, default: float) -> float:
         return default
     try:
         parsed = float(value)
+        if math.isfinite(parsed):
+            return max(0.1, parsed)
     except ValueError:
-        LOGGER.warning("[%s] invalid %s=%r; using %s", PLUGIN_NAME, name, value, default)
-        return default
-    return max(0.1, parsed)
+        pass
+
+    LOGGER.warning("[%s] invalid %s=%r; using %s", PLUGIN_NAME, name, value, default)
+    return default
 
 
 def _bool_env(name: str, default: bool) -> bool:

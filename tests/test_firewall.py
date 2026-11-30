@@ -217,6 +217,13 @@ def load_demo_launcher() -> Any:
 
 
 class HermesFirewallTests(unittest.TestCase):
+    def test_nonfinite_sdk_timeout_uses_default(self):
+        for value in ("inf", "-inf", "nan"):
+            with self.subTest(value=value), mock.patch.dict(
+                os.environ, {"HERMES_FIREWALL_SDK_TIMEOUT_SECONDS": value}
+            ), self.assertLogs(firewall.LOGGER, logging.WARNING):
+                self.assertEqual(firewall._sdk_timeout(), firewall.DEFAULT_SDK_TIMEOUT_SECONDS)
+
     def setUp(self) -> None:
         firewall._reset_mac_device_name_lookup_for_tests(platform="linux")
 
