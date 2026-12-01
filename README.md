@@ -12,18 +12,17 @@ replacement is applied before any assistant text is delivered.
 
 ## Install
 
-Version `0.6.7` is the prepared source candidate. It is not asserted as
-published. For a reproducible installation after publication, check out that
-exact release and use Hermes's existing local `file://` installer:
+This guide installs version `0.6.8`. For a reproducible installation, check out
+that exact release and use Hermes's existing local `file://` installer:
 
 ```bash
-git clone --branch v0.6.7 --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git
+git clone --branch v0.6.8 --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git
 cd HermesFirewallPlugin
 hermes plugins install "file://$(pwd)" --force --enable
 hermes gateway restart
 ```
 
-Plugin version 0.6.7 requires Hermes 0.23.1 or newer with the capable
+Plugin version 0.6.8 requires Hermes 0.23.1 or newer with the capable
 `hold_stream` output-transform path described below, and the published Silmaril
 Security SDK 0.8.2, the version pinned in `requirements.txt`, in the same Python
 environment that runs Hermes:
@@ -42,7 +41,7 @@ hermes plugins install Silmaril-Security/HermesFirewallPlugin --enable
 hermes gateway restart
 ```
 
-Reproducible local install from an existing v0.6.7 checkout on PowerShell:
+Reproducible local install from an existing v0.6.8 checkout on PowerShell:
 
 ```powershell
 $uri = (Get-Item .).FullName.Replace('\', '/')
@@ -176,7 +175,7 @@ file parser, credential service, or fallback that writes secrets into plugin
 state.
 
 Every classifier request carries plugin-owned `metadata.silmaril` with
-`integration` `hermes-firewall`, `version` `0.6.7`, and `provenance`.
+`integration` `hermes-firewall`, `version` `0.6.8`, and `provenance`.
 Provenance always includes `schema_version` 1 and `harness` `hermes`. A valid
 UUID v4 `SILMARIL_ENDPOINT_ID` adds `endpoint_id`; an invalid value is omitted
 with a warning. On macOS, a successful ComputerName lookup can add

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.8 - Release
+
+- Fall back to the documented default with a configuration warning when an SDK
+  timeout setting is not a finite number. Version 0.6.6 accepted positive
+  infinity and passed it to the SDK.
+- Publish the 0.6.7 source changes below, which were never released.
+
 ## 0.6.7 - Source candidate
 
 - Register stable Hermes 0.23.1 `pre_auxiliary_call` and

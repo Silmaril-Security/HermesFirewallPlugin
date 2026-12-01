@@ -1,6 +1,6 @@
 # Hermes Firewall Installed
 
-This fail-open Silmaril SDK firewall plugin, version 0.6.7, is enabled after Hermes restarts.
+This fail-open Silmaril SDK firewall plugin, version 0.6.8, is enabled after Hermes restarts.
 It requires Hermes 0.23.1 or newer.
 
 It classifies `pre_llm_call`, `pre_auxiliary_call`, `post_auxiliary_call`,
