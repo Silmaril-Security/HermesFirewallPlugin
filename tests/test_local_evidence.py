@@ -154,7 +154,7 @@ class LocalEvidenceTests(unittest.TestCase):
             "policy_decision": "allow",
             "native_action": "none",
             "plugin_name": "hermes-firewall",
-            "plugin_version": "0.6.7",
+            "plugin_version": "0.6.8",
         }
         first = local_evidence.build_local_protection_event(
             **common,
