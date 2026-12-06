@@ -6,11 +6,13 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from email.message import Message
 from pathlib import Path
 from typing import Any
@@ -919,6 +921,156 @@ def test_receipt_fails_without_installed_dependencies() -> None:
     del evidence.plugin["dependencies_installed"]
 
     assert native.overall_status(evidence, native.LOOPBACK_SCENARIOS) == "FAIL"
+
+
+CURRENT_SOURCE_SHA = "d" * 40
+PUBLISHED_070_SHA = "600badba8ee1e4965b6de76209791307e5cf31b7"
+
+
+@pytest.mark.parametrize(
+    ("layout", "probe_version", "failure"),
+    [
+        ("managed", "1.0.0", None),
+        ("managed", None, subprocess.CalledProcessError),
+        ("managed", "0.8.2", RuntimeError),
+        ("legacy", "1.0.0", None),
+        ("legacy", "0.8.2", RuntimeError),
+        ("undeclared-current", "1.0.0", ValueError),
+    ],
+)
+def test_accept_sdk_setup_probes_the_selected_runtime_without_managed_fallback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    layout: str,
+    probe_version: str | None,
+    failure: type[Exception] | None,
+) -> None:
+    artifact = tmp_path / "artifact"
+    artifact.mkdir()
+    declaration = "python_dependencies: [silmaril-security-sdk==1.0.0]\n"
+    (artifact / "plugin.yaml").write_text(
+        "version: 0.7.0\n" + (declaration if layout == "managed" else ""),
+        encoding="utf-8",
+    )
+    (artifact / "requirements.txt").write_text("silmaril-security-sdk==1.0.0\n")
+
+    evidence = native.Evidence(classifier="loopback")
+    hermes_home = tmp_path / "hermes"
+    environment = tmp_path / "selected-generation"
+    runtime_python = str(environment / "bin" / "python")
+    uv = hermes_home / "tools" / "uv-test" / "uv"
+    installed = hermes_home / "plugins" / "hermes-firewall"
+    commands: list[str] = []
+
+    def fake_run(
+        command: list[str], *, env: dict[str, str], check: bool = False, **_: Any
+    ) -> subprocess.CompletedProcess[str]:
+        assert env["HERMES_HOME"] == str(hermes_home)
+        if command == ["hermes", "--version"]:
+            commands.append("version")
+            return subprocess.CompletedProcess(command, 0, "Hermes Agent 0.23.1\n")
+        if command[:3] == ["hermes", "plugins", "install"]:
+            assert command == [
+                "hermes", "plugins", "install", artifact.as_uri(),
+                "--force", "--enable", "--yes-deps",
+            ]
+            assert check
+            commands.append("install")
+            facts = hermes_home / "installs" / "test" / "facts.json"
+            facts.parent.mkdir(parents=True)
+            facts.write_text(json.dumps({"packages": {"venv": {"environment": str(environment)}}}))
+            shutil.copytree(artifact, installed)
+            if layout == "legacy":
+                uv.parent.mkdir(parents=True)
+                uv.touch()
+        elif command[0] == str(uv):
+            assert command == [
+                str(uv), "pip", "install", "--python", runtime_python,
+                "--requirement", str(installed / "requirements.txt"),
+            ]
+            assert check
+            commands.append("manual")
+        elif command[0] == runtime_python:
+            assert command[1:4] == ["-I", "-B", "-c"]
+            assert "import_module('silmaril_security.sdk')" in command[4]
+            assert "version('silmaril-security-sdk')" in command[4]
+            assert check
+            assert "dependencies_installed" not in evidence.plugin
+            commands.append("probe")
+            if probe_version is None:
+                raise subprocess.CalledProcessError(1, command)
+            return subprocess.CompletedProcess(command, 0, probe_version + "\n")
+        elif command == ["hermes", "gateway", "stop"]:
+            commands.append("stop")
+        else:
+            pytest.fail(f"unexpected subprocess: {command}")
+        return subprocess.CompletedProcess(command, 0, "")
+
+    monkeypatch.setattr(native, "run_contained", fake_run)
+    monkeypatch.setattr(native, "stage_artifact", lambda *_: (artifact, "a" * 64))
+    monkeypatch.setattr(native, "loopback_server", lambda _: nullcontext("http://127.0.0.1:9"))
+
+    def unexpected_classification(*_: Any) -> Any:
+        pytest.fail("SDK setup must not classify anything")
+
+    source_sha = PUBLISHED_070_SHA if layout == "legacy" else CURRENT_SOURCE_SHA
+    with pytest.raises(failure) if failure else nullcontext():
+        native.accept(
+            evidence, (), unexpected_classification, "", "hermes", tmp_path, artifact,
+            source_sha=source_sha,
+        )
+
+    expected = ["version"]
+    if layout != "undeclared-current":
+        expected += ["install", *(["manual"] if layout == "legacy" else []), "probe"]
+        assert evidence.plugin["installed_bytes_match"] is True
+    assert commands == [*expected, "stop"]
+    assert evidence.plugin.get("dependencies_installed") is (None if failure else True)
+    receipt = native.build_receipt(evidence, (), source_sha)
+    assert receipt["status"] == ("FAIL" if failure else "PASS")
+    assert ("uv pip install" in receipt["plugin"]["install_command"]) == (layout == "legacy")
+
+
+@pytest.mark.parametrize(
+    ("version", "declaration", "pyproject", "pin", "expected_manual"),
+    [
+        ("0.6.8", "", None, "0.8.2", True),
+        ("0.6.8", "python_dependencies: [silmaril-security-sdk==0.8.2]\n", None, "0.8.2", False),
+        ("0.7.0", "pip_dependencies: ['Silmaril_Security_SDK == 1.0.0']\n", None, "1.0.0", False),
+        ("0.7.0", "", '[project]\ndependencies = ["silmaril-security-sdk==1.0.0"]\n', None, False),
+        ("0.7.0", "python_dependencies: [silmaril-security-sdk==0.8.2]\n", None, "1.0.0", None),
+        ("0.7.0", "python_dependencies: [silmaril-security-sdk>=1.0.0]\n", None, "1.0.0", None),
+        ("0.7.0", "python_dependencies: [silmaril-security-sdk==1.0.0]\n",
+         "[project]\ndependencies = []\n", "1.0.0", None),
+    ],
+)
+def test_artifact_sdk_setup_reads_effective_metadata_and_exact_pin(
+    tmp_path: Path,
+    version: str,
+    declaration: str,
+    pyproject: str | None,
+    pin: str | None,
+    expected_manual: bool | None,
+) -> None:
+    (tmp_path / "plugin.yaml").write_text(f"version: {version}\n{declaration}")
+    if pin is not None:
+        (tmp_path / "requirements.txt").write_text(f"silmaril-security-sdk=={pin}\n")
+    if pyproject is not None:
+        (tmp_path / "pyproject.toml").write_text(pyproject)
+
+    if expected_manual is None:
+        with pytest.raises(ValueError):
+            native.artifact_sdk_setup(tmp_path, CURRENT_SOURCE_SHA)
+    else:
+        assert native.artifact_sdk_setup(tmp_path, CURRENT_SOURCE_SHA) == (
+            version, pin or "1.0.0", expected_manual,
+        )
+
+
+def test_artifact_sdk_setup_selects_managed_setup_for_this_checkout() -> None:
+    assert native.artifact_sdk_setup(native.REPOSITORY, CURRENT_SOURCE_SHA) == (
+        native.firewall.PLUGIN_VERSION, "1.0.0", False,
+    )
 
 
 DRIVER = Path(native.REPOSITORY) / "scripts" / "customer-published-acceptance"
