@@ -43,8 +43,10 @@ REPOSITORY = Path(__file__).resolve().parent.parent
 DEFAULT_RECEIPT = REPOSITORY / ".cache" / "native-acceptance" / "receipt.json"
 RECEIPT_SCHEMA = "silmaril.native-acceptance.v1"
 HOST_NAME = "hermes"
+# This harness has no TTY; explicitly accept dependencies for the staged artifact.
+INSTALL_FLAGS = ("--force", "--enable", "--yes-deps")
 INSTALL_COMMAND = (
-    'hermes plugins install "file://<artifact>" --force --enable'
+    f'hermes plugins install "file://<artifact>" {" ".join(INSTALL_FLAGS)}'
     " && uv pip install --python <hermes runtime> -r requirements.txt"
 )
 ISOLATED_HOST_CONFIG = (
@@ -822,8 +824,7 @@ def accept(
                     "plugins",
                     "install",
                     artifact.as_uri(),
-                    "--force",
-                    "--enable",
+                    *INSTALL_FLAGS,
                 ],
                 check=True,
             )
@@ -831,6 +832,7 @@ def accept(
             evidence.plugin["installed_bytes_match"] = installed_bytes_match(
                 file_digests(artifact), file_digests(installed)
             )
+            # Previously published artifacts may lack a PM dependency declaration.
             uv, runtime_python = managed_runtime(directories["hermes"])
             run_contained(
                 [
