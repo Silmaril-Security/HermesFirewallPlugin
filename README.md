@@ -13,33 +13,20 @@ replacement is applied before any assistant text is delivered.
 
 ## Install
 
-This guide installs version `0.7.0`. For a reproducible installation, check out
-that exact release and use Hermes's existing local `file://` installer:
+The plugin requires Hermes 0.23.1 or newer and Silmaril Security SDK 1.0.0.
+Choose an installation source below, then complete the setup before
+restarting the gateway.
+
+### Published v0.7.0 (manual SDK setup)
+
+The published `v0.7.0` tag predates the SDK declaration in `plugin.yaml`.
+For a reproducible installation, use that tag with Hermes's local `file://`
+installer:
 
 ```bash
 git clone --branch v0.7.0 --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git
 cd HermesFirewallPlugin
 hermes plugins install "file://$(pwd)" --force --enable
-hermes gateway restart
-```
-
-Plugin version 0.7.0 requires Hermes 0.23.1 or newer with the capable
-`hold_stream` output-transform path described below, and the published Silmaril
-Security SDK 1.0.0, the version pinned in `requirements.txt`, in the same Python
-environment that runs Hermes:
-
-```bash
-pip install silmaril-security-sdk==1.0.0
-```
-
-Copy `.env.example` into your Hermes environment manager or shell profile and
-replace placeholder values there. Do not commit real API keys.
-
-To install current source from GitHub instead:
-
-```bash
-hermes plugins install Silmaril-Security/HermesFirewallPlugin --enable
-hermes gateway restart
 ```
 
 Reproducible local install from an existing v0.7.0 checkout on PowerShell:
@@ -47,6 +34,39 @@ Reproducible local install from an existing v0.7.0 checkout on PowerShell:
 ```powershell
 $uri = (Get-Item .).FullName.Replace('\', '/')
 hermes plugins install "file:///$uri" --force --enable
+```
+
+### Current source (Hermes-managed SDK setup)
+
+For source containing the `python_dependencies` declaration in `plugin.yaml`,
+Hermes's package manager prepares the pinned SDK when enabling the plugin or
+updating an enabled installation. Approve the SDK dependency when prompted.
+For headless installs, pass `--yes-deps` to explicitly approve it.
+
+```bash
+hermes plugins install Silmaril-Security/HermesFirewallPlugin --enable
+```
+
+### Complete setup before restarting
+
+For the published `v0.7.0` tag or a manually managed Python environment, install
+the SDK version pinned in `requirements.txt` before restarting. Replace the
+example Python path with the interpreter used by the Hermes gateway:
+
+```bash
+uv pip install --python /path/to/hermes/python silmaril-security-sdk==1.0.0
+```
+
+If that interpreter already has pip, you can instead run its `python -m pip`
+with the same pin. Skip this manual step if Hermes already prepared the SDK
+through its package manager.
+
+Copy `.env.example` into your Hermes environment manager or shell profile and
+replace placeholder values there. Do not commit real API keys.
+
+After enabling the plugin and preparing the SDK, restart the gateway:
+
+```bash
 hermes gateway restart
 ```
 

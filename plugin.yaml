@@ -4,6 +4,8 @@ version: 0.7.0
 license: Apache-2.0
 description: Fail-open Silmaril SDK firewall hooks for Hermes with readable opt-in enforcement.
 requires_hermes: ">=0.23.1"
+python_dependencies:
+  - silmaril-security-sdk==1.0.0
 provides_hooks:
   - pre_llm_call
   - pre_auxiliary_call

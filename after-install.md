@@ -1,7 +1,7 @@
 # Hermes Firewall Installed
 
-This fail-open Silmaril SDK firewall plugin, version 0.7.0, is enabled after Hermes restarts.
-It requires Hermes 0.23.1 or newer.
+This fail-open Silmaril SDK firewall plugin, version 0.7.0, requires Hermes
+0.23.1 or newer.
 
 It classifies `pre_llm_call`, `pre_auxiliary_call`, `post_auxiliary_call`,
 `pre_tool_call`, `post_tool_call`, `transform_tool_result`,
@@ -50,10 +50,12 @@ those native actions in evidence.
 SILMARIL_MODE=block
 ```
 
-Install the SDK in the Hermes Python environment:
+If Hermes prepared the declared SDK dependency when enabling the plugin, no
+manual install is needed. Otherwise, install the pin before restarting Hermes,
+using the Python interpreter that runs the gateway:
 
 ```bash
-pip install silmaril-security-sdk==1.0.0
+uv pip install --python /path/to/hermes/python silmaril-security-sdk==1.0.0
 ```
 
 Set required `SILMARIL_API_KEY` and `SILMARIL_API_URL` in the Hermes
@@ -65,7 +67,7 @@ flag is documented in the README and is not listed in `.env.example`.
 Configuration is read from the Hermes process environment at hook execution
 time. Do not commit real API keys.
 
-Restart Hermes to load the plugin:
+After enabling the plugin and preparing the SDK, restart Hermes to load it:
 
 ```bash
 hermes gateway restart
