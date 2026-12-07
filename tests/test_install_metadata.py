@@ -7,9 +7,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SDK_PIN = "silmaril-security-sdk==1.0.0"
+RELEASE_VERSION = "0.7.1"
 
 
 class InstallMetadataTests(unittest.TestCase):
+    def test_patch_release_version_is_consistent(self) -> None:
+        expected = re.escape(RELEASE_VERSION)
+        files_and_patterns = {
+            "plugin.yaml": rf"(?m)^version: {expected}$",
+            "firewall.py": rf'(?m)^PLUGIN_VERSION = "{expected}"$',
+            "after-install.md": rf"plugin, version {expected},",
+            "README.md": rf"`version` `{expected}`",
+            "CHANGELOG.md": rf"(?m)^## {expected} - Release preparation$",
+        }
+
+        for path, pattern in files_and_patterns.items():
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text(encoding="utf-8")
+                self.assertRegex(text, pattern)
+
     def test_hermes_manifest_declares_the_manual_sdk_pin(self) -> None:
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
         self.assertIn(SDK_PIN, requirements.splitlines())

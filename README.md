@@ -206,7 +206,7 @@ file parser, credential service, or fallback that writes secrets into plugin
 state.
 
 Every classifier request carries plugin-owned `metadata.silmaril` with
-`integration` `hermes-firewall`, `version` `0.7.0`, and `provenance`.
+`integration` `hermes-firewall`, `version` `0.7.1`, and `provenance`.
 Provenance always includes `schema_version` 1 and `harness` `hermes`. A valid
 UUID v4 `SILMARIL_ENDPOINT_ID` adds `endpoint_id`; an invalid value is omitted
 with a warning. On macOS, a successful ComputerName lookup can add
@@ -322,6 +322,11 @@ python scripts/open_playground.py
 python scripts/open_playground.py --open
 python scripts/open_playground.py --route playground --json
 ```
+
+Without `--open`, the launcher only prints the URL or JSON status and does not
+invoke a browser. If an explicit `--open` request cannot open a browser, the
+same URL or JSON remains on standard output, a diagnostic is written to
+standard error, and the launcher exits nonzero.
 
 For preview validation, override the hosted base URL:
 

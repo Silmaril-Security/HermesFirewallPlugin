@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.1 - Release preparation
+
+- Carry the Hermes-native `python_dependencies` declaration for the pinned
+  `silmaril-security-sdk` 1.0.0 dependency in the next patch release.
+- Return a nonzero status and write a diagnostic to standard error when an
+  explicit demo-launcher `--open` request cannot open a browser, while keeping
+  the URL or JSON status on standard output.
+
+This entry describes source prepared for 0.7.1. It does not assert package or
+GitHub publication, hosted propagation, deployment, or installed uptake.
+
 ## 0.7.0 - Release
 
 - Move to `silmaril-security-sdk` 1.0.0, which calls `/v2/classify` and falls

@@ -393,7 +393,7 @@ class HermesFirewallTests(unittest.TestCase):
         self.assertEqual(pre_tool_metadata["toolCallId"], "tc1")
         self.assertIsNone(pre_tool_metadata["conversationId"])
         self.assertEqual(pre_tool_metadata["silmaril"]["integration"], "hermes-firewall")
-        self.assertEqual(pre_tool_metadata["silmaril"]["version"], "0.7.0")
+        self.assertEqual(pre_tool_metadata["silmaril"]["version"], "0.7.1")
         self.assertEqual(pre_tool_metadata["silmaril"]["provenance"], {
             "schema_version": 1,
             "harness": "hermes",
@@ -925,7 +925,7 @@ class HermesFirewallTests(unittest.TestCase):
             "silmaril": {
                 "keep": True,
                 "integration": "hermes-firewall",
-                "version": "0.7.0",
+                "version": "0.7.1",
                 "provenance": {
                     "schema_version": 1,
                     "endpoint_id": endpoint_id,
@@ -2226,6 +2226,56 @@ class HermesFirewallTests(unittest.TestCase):
             "hasApiKey": True,
         })
         self.assertNotIn("secret-key", repr(status))
+
+    def test_demo_launcher_open_failure_is_reported_for_plain_and_json_output(self) -> None:
+        demo = load_demo_launcher()
+        url = "https://app.silmaril.dev/demo/setup-complete"
+        status = {"configured": False, "apiUrl": None, "hasApiKey": False}
+
+        for output_format in ("plain", "json"):
+            argv = ["--open", *(["--json"] if output_format == "json" else [])]
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with self.subTest(output_format=output_format), mock.patch.object(
+                demo, "build_demo_url", return_value=url
+            ), mock.patch.object(
+                demo, "resolve_runtime_config", return_value=status
+            ), mock.patch.object(
+                demo.webbrowser, "open", return_value=False
+            ) as open_browser, contextlib.redirect_stdout(
+                stdout
+            ), contextlib.redirect_stderr(
+                stderr
+            ):
+                exit_status = demo.main(argv)
+
+            self.assertEqual(exit_status, 1)
+            open_browser.assert_called_once_with(url, new=2)
+            if output_format == "json":
+                self.assertEqual(json.loads(stdout.getvalue()), {"url": url, **status})
+            else:
+                self.assertEqual(stdout.getvalue(), f"{url}\n")
+            self.assertEqual(
+                stderr.getvalue(),
+                f"Unable to open the demo URL in a browser: {url}\n",
+            )
+
+    def test_demo_launcher_without_open_only_prints_the_url(self) -> None:
+        demo = load_demo_launcher()
+        url = "https://app.silmaril.dev/demo/setup-complete"
+        stdout = io.StringIO()
+        with mock.patch.object(
+            demo, "build_demo_url", return_value=url
+        ), mock.patch.object(
+            demo.webbrowser, "open"
+        ) as open_browser, contextlib.redirect_stdout(
+            stdout
+        ):
+            exit_status = demo.main([])
+
+        self.assertEqual(exit_status, 0)
+        self.assertEqual(stdout.getvalue(), f"{url}\n")
+        open_browser.assert_not_called()
 
     def test_docs_and_env_example_cover_demo_and_runtime_config(self) -> None:
         env_example = Path(".env.example").read_text(encoding="utf-8")
