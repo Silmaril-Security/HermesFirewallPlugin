@@ -1,6 +1,6 @@
 # Hermes Firewall Installed
 
-This fail-open Silmaril SDK firewall plugin, version 0.7.0, requires Hermes
+This fail-open Silmaril SDK firewall plugin, version 0.7.1, requires Hermes
 0.23.1 or newer.
 
 It classifies `pre_llm_call`, `pre_auxiliary_call`, `post_auxiliary_call`,
@@ -81,3 +81,5 @@ python scripts/open_playground.py --open
 
 The launcher prints or opens `https://app.silmaril.dev/demo/setup-complete`,
 supports `--route playground` and `--json`, and never prints `SILMARIL_API_KEY`.
+If an explicit `--open` request cannot open a browser, it keeps the URL on
+standard output, writes a diagnostic to standard error, and exits nonzero.

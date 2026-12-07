@@ -82,8 +82,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(url)
 
-    if args.open:
-        webbrowser.open(url, new=2)
+    if args.open and not webbrowser.open(url, new=2):
+        print(f"Unable to open the demo URL in a browser: {url}", file=sys.stderr)
+        return 1
 
     return 0
 
