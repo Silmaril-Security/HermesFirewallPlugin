@@ -17,35 +17,33 @@ The plugin requires Hermes 0.23.1 or newer and Silmaril Security SDK 1.0.0.
 Choose an installation source below, then complete the setup before
 restarting the gateway.
 
-### Published v0.7.0 (manual SDK setup)
+### Published v0.7.1 (Hermes-managed SDK setup)
 
-The published `v0.7.0` tag predates the SDK declaration in `plugin.yaml`.
-For a reproducible installation, use that tag with Hermes's local `file://`
-installer:
+Use the [published v0.7.1 release](https://github.com/Silmaril-Security/HermesFirewallPlugin/releases/tag/v0.7.1)
+for a reproducible install with the pinned SDK managed by Hermes. Clone that
+tag and install it through the local `file://` installer.
 
 ```bash
-git clone --branch v0.7.0 --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git
+git clone --branch v0.7.1 --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git
 cd HermesFirewallPlugin
 hermes plugins install "file://$(pwd)" --force --enable
 ```
 
-Reproducible local install from an existing v0.7.0 checkout on PowerShell:
+From the v0.7.1 checkout in PowerShell:
 
 ```powershell
 $uri = (Get-Item .).FullName.Replace('\', '/')
 hermes plugins install "file:///$uri" --force --enable
 ```
 
-### Current source (Hermes-managed SDK setup)
-
-For source containing the `python_dependencies` declaration in `plugin.yaml`,
-Hermes's package manager prepares the pinned SDK when enabling the plugin or
-updating an enabled installation. Approve the SDK dependency when prompted.
+Hermes prepares the SDK declared in `plugin.yaml` when enabling the plugin
+or updating an enabled installation. Approve the dependency when prompted.
 For headless installs, pass `--yes-deps` to explicitly approve it.
 
-```bash
-hermes plugins install Silmaril-Security/HermesFirewallPlugin --enable
-```
+### Existing v0.7.0 installs (manual SDK setup)
+
+The v0.7.0 release predates the SDK declaration. Use the manual SDK preparation
+below if you are reproducing an installation pinned to v0.7.0.
 
 ### Complete setup before restarting
 
