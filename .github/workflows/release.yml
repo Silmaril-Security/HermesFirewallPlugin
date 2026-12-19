@@ -77,6 +77,16 @@ jobs:
           echo "candidate_name=candidate-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           filename="HermesFirewallPlugin-$VERSION.tar.gz"
           git archive --format=tar.gz --prefix=source/ --output="$RUNNER_TEMP/$filename" "$GITHUB_SHA"
+          readme=$(tar -xOf "$RUNNER_TEMP/$filename" source/README.md)
+          install=$(grep -m 1 '^git clone ' <<< "$readme" || true)
+          if [[ "$install" != "git clone --branch v$VERSION --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git" ]]; then
+            echo "::error::The first README install command must pin v$VERSION."
+            exit 1
+          fi
+          grep -Fxq 'hermes plugins install "file://$(pwd)" --force --enable' <<< "$readme" || {
+            echo "::error::The release README must include the local Hermes installation step."
+            exit 1
+          }
           digest=$(sha256sum "$RUNNER_TEMP/$filename" | cut -d' ' -f1)
           echo "filename=$filename" >> "$GITHUB_OUTPUT"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
@@ -203,7 +213,9 @@ jobs:
             test "$code" -eq 2
           fi
           sha=$(sha256sum "$CANDIDATE" | cut -d' ' -f1)
-          note="Qualified customer release $tag from $GITHUB_SHA (SHA-256 $sha)."
+          note="Qualified customer release $tag from $GITHUB_SHA (SHA-256 $sha).
+
+          [Install $tag](https://github.com/$GITHUB_REPOSITORY/blob/$tag/README.md#install)"
           if ! gh release view "$tag" --json tagName >/dev/null 2>&1; then
             gh release create "$tag" --draft --title "$tag" --target "$GITHUB_SHA" --notes "$note"
           fi
