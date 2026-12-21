@@ -19,6 +19,9 @@ restarting the gateway.
 
 ### Published v0.7.1 (Hermes-managed SDK setup)
 
+If the README inside your v0.7.1 archive shows the v0.7.0 commands, use the
+Hermes-managed setup below for v0.7.1.
+
 Use the [published v0.7.1 release](https://github.com/Silmaril-Security/HermesFirewallPlugin/releases/tag/v0.7.1)
 for a reproducible install with the pinned SDK managed by Hermes. Clone that
 tag and install it through the local `file://` installer.
