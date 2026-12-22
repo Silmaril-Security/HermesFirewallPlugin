@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SDK_PIN = "silmaril-security-sdk==1.0.0"
-RELEASE_VERSION = "0.7.1"
+RELEASE_VERSION = "0.7.2"
 
 
 class InstallMetadataTests(unittest.TestCase):
@@ -25,6 +25,13 @@ class InstallMetadataTests(unittest.TestCase):
             with self.subTest(path=path):
                 text = (ROOT / path).read_text(encoding="utf-8")
                 self.assertRegex(text, pattern)
+
+    def test_pinned_install_matches_release(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(
+            re.findall(r"(?m)^git clone --branch (v[^ ]+) .*HermesFirewallPlugin\.git$", readme),
+            [f"v{RELEASE_VERSION}"],
+        )
 
     def test_hermes_manifest_declares_the_manual_sdk_pin(self) -> None:
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")

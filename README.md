@@ -17,22 +17,21 @@ The plugin requires Hermes 0.23.1 or newer and Silmaril Security SDK 1.0.0.
 Choose an installation source below, then complete the setup before
 restarting the gateway.
 
-### Published v0.7.1 (Hermes-managed SDK setup)
+### Hermes-managed SDK setup
 
-If the README inside your v0.7.1 archive shows the v0.7.0 commands, use the
-Hermes-managed setup below for v0.7.1.
+For the [published v0.7.1 release](https://github.com/Silmaril-Security/HermesFirewallPlugin/releases/tag/v0.7.1),
+use `v0.7.1` in the clone command below even if the archived README says `v0.7.0`.
 
-Use the [published v0.7.1 release](https://github.com/Silmaril-Security/HermesFirewallPlugin/releases/tag/v0.7.1)
-for a reproducible install with the pinned SDK managed by Hermes. Clone that
-tag and install it through the local `file://` installer.
+Once v0.7.2 is published, clone its immutable tag and use the local
+`file://` installer so Hermes manages the pinned SDK.
 
 ```bash
-git clone --branch v0.7.1 --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git
+git clone --branch v0.7.2 --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git
 cd HermesFirewallPlugin
 hermes plugins install "file://$(pwd)" --force --enable
 ```
 
-From the v0.7.1 checkout in PowerShell:
+From the v0.7.2 checkout in PowerShell:
 
 ```powershell
 $uri = (Get-Item .).FullName.Replace('\', '/')
@@ -207,7 +206,7 @@ file parser, credential service, or fallback that writes secrets into plugin
 state.
 
 Every classifier request carries plugin-owned `metadata.silmaril` with
-`integration` `hermes-firewall`, `version` `0.7.1`, and `provenance`.
+`integration` `hermes-firewall`, `version` `0.7.2`, and `provenance`.
 Provenance always includes `schema_version` 1 and `harness` `hermes`. A valid
 UUID v4 `SILMARIL_ENDPOINT_ID` adds `endpoint_id`; an invalid value is omitted
 with a warning. On macOS, a successful ComputerName lookup can add
