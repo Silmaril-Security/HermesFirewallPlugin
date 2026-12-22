@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 - Release preparation
+
+- Pin the archive setup instructions to the same tag as the plugin.
+
 ## 0.7.1 - Release preparation
 
 - Carry the Hermes-native `python_dependencies` declaration for the pinned
