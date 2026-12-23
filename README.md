@@ -22,8 +22,9 @@ restarting the gateway.
 For the [published v0.7.1 release](https://github.com/Silmaril-Security/HermesFirewallPlugin/releases/tag/v0.7.1),
 use `v0.7.1` in the clone command below even if the archived README says `v0.7.0`.
 
-Once v0.7.2 is published, clone its immutable tag and use the local
-`file://` installer so Hermes manages the pinned SDK.
+For the [published v0.7.2 release](https://github.com/Silmaril-Security/HermesFirewallPlugin/releases/tag/v0.7.2),
+clone its immutable tag and use the local `file://` installer so Hermes manages
+the pinned SDK.
 
 ```bash
 git clone --branch v0.7.2 --depth 1 https://github.com/Silmaril-Security/HermesFirewallPlugin.git
