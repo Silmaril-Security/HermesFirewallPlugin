@@ -21,7 +21,7 @@ ROUTES = {
 
 def normalize_base_url(value: str | None) -> str:
     raw = (value or "").strip() or DEFAULT_DEMO_BASE_URL
-    if raw.startswith(("http://", "https://")):
+    if raw.lower().startswith(("http://", "https://")):
         return raw
     return f"https://{raw}"
 
