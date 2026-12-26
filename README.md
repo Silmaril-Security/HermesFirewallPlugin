@@ -388,10 +388,9 @@ Additional syntax checks:
 
 To upgrade a published release installed from a local tag, choose the new tag
 from the [releases page](https://github.com/Silmaril-Security/HermesFirewallPlugin/releases).
-Repeat the [published installation](#hermes-managed-sdk-setup)
-with that tag and a fresh checkout directory. Reinstall from that directory's
-`file://` URL using `--force --enable`, then restart the gateway. Follow the
-selected release's SDK instructions before restarting.
+Follow the [published installation](#hermes-managed-sdk-setup) with that tag
+in a fresh checkout. Reinstall from its `file://` URL using `--force --enable`,
+complete the selected release's SDK setup, then restart the gateway.
 
 For an installation that tracks a branch through a Git URL, use
 `hermes plugins update hermes-firewall` to fetch changes from that branch.
