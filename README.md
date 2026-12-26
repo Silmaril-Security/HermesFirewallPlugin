@@ -386,8 +386,16 @@ Additional syntax checks:
 
 ## Manage
 
+To upgrade a published release installed from a local tag, choose the new tag
+from the [releases page](https://github.com/Silmaril-Security/HermesFirewallPlugin/releases).
+Follow the [published installation](#hermes-managed-sdk-setup) with that tag
+in a fresh checkout. Reinstall from its `file://` URL using `--force --enable`,
+complete the selected release's SDK setup, then restart the gateway.
+
+For an installation that tracks a branch through a Git URL, use
+`hermes plugins update hermes-firewall` to fetch changes from that branch.
+
 ```bash
-hermes plugins update hermes-firewall
 hermes plugins disable hermes-firewall
 hermes plugins remove hermes-firewall
 ```

@@ -33,6 +33,15 @@ class InstallMetadataTests(unittest.TestCase):
             [f"v{RELEASE_VERSION}"],
         )
 
+    def test_tag_upgrade_links_to_the_install_heading(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        install = readme.split("## Install\n", 1)[1].split("\n## ", 1)[0]
+        manage = readme.split("## Manage\n", 1)[1].split("\n## ", 1)[0]
+        headings = re.findall(r"(?m)^### (.+)$", install)
+        anchors = {heading.lower().replace(" ", "-") for heading in headings}
+        self.assertIn("hermes-managed-sdk-setup", anchors)
+        self.assertIn("](#hermes-managed-sdk-setup)", manage)
+
     def test_hermes_manifest_declares_the_manual_sdk_pin(self) -> None:
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
         self.assertIn(SDK_PIN, requirements.splitlines())
